@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Task Manager</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    h1 { font-size: 1.6rem; color: #1a202c; margin-bottom: 24px; }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus { border-color: #4299e1; }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4299e1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover { background: #3182ce; }
+    ul { list-style: none; margin-top: 24px; }
+    li {
+      padding: 12px 16px;
+      background: #f7fafc;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      color: #2d3748;
+      font-size: 0.95rem;
+      border-left: 4px solid #4299e1;
+    }
+    .empty { color: #a0aec0; text-align: center; margin-top: 20px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📋 Student Task Manager</h1>
+    <input type="text" id="taskInput" placeholder="Enter a new task..." />
+    <button onclick="addTask()">Add Task</button>
+    <ul id="taskList"></ul>
+    <p class="empty" id="emptyMsg">No tasks yet. Add one above!</p>
+  </div>
+
+  <script>
+    const API = 'http://localhost:5001';
+
+    async function loadTasks() {
+      const res = await fetch(`${API}/tasks`);
+      const tasks = await res.json();
+      const list = document.getElementById('taskList');
+      const empty = document.getElementById('emptyMsg');
+      list.innerHTML = '';
+      if (tasks.length === 0) {
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+        tasks.forEach(t => {
+          const li = document.createElement('li');
+          li.textContent = t.title;
+          list.appendChild(li);
+        });
+      }
+    }
+
+    async function addTask() {
+      const input = document.getElementById('taskInput');
+      const title = input.value.trim();
+      if (!title) return;
+      await fetch(`${API}/tasks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title })
+      });
+      input.value = '';
+      loadTasks();
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
